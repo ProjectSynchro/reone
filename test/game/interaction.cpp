@@ -286,3 +286,30 @@ TEST_F(CreatureInteractionTest, locked_container_is_still_offered_the_bash) {
 
     EXPECT_THAT(contextActionTypesOf(*_module, chest), Contains(ActionType::AttackObject));
 }
+
+// A locked placeable without an inventory, such as a kinrath egg, is offered
+// the bash as a locked container is.
+TEST_F(CreatureInteractionTest, locked_placeable_without_an_inventory_is_offered_the_bash) {
+    auto &reputes = static_cast<MockReputes &>(_engine.services().game.reputes);
+    ON_CALL(reputes, getReputation(_, _)).WillByDefault(Return(kNeutralStanding));
+    auto egg = _game->newPlaceable();
+    egg->setUsable(true);
+    egg->setLocked(true);
+    egg->setMaxHitPoints(1);
+    egg->setCurrentHitPoints(1);
+    egg->setFaction(Faction::Neutral);
+
+    EXPECT_THAT(contextActionTypesOf(*_module, egg), Contains(ActionType::AttackObject));
+}
+
+TEST_F(CreatureInteractionTest, plot_locked_placeable_is_not_offered_the_bash) {
+    auto &reputes = static_cast<MockReputes &>(_engine.services().game.reputes);
+    ON_CALL(reputes, getReputation(_, _)).WillByDefault(Return(kNeutralStanding));
+    auto egg = _game->newPlaceable();
+    egg->setUsable(true);
+    egg->setLocked(true);
+    egg->setPlotFlag(true);
+    egg->setFaction(Faction::Neutral);
+
+    EXPECT_THAT(contextActionTypesOf(*_module, egg), Not(Contains(ActionType::AttackObject)));
+}
